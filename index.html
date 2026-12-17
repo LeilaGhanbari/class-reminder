@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>یادآور کلاس‌های من</title>
+  <meta name="theme-color" content="#4f8cff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="fonts/vazirmatn.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-fixed"></div>
+  <div class="bg-decor" id="bgDecor" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="mascot" id="mascot">🐻</div>
+    <div class="greet">
+      <h1 id="greetTitle">سلام!</h1>
+      <p id="greetSub">امروز</p>
+    </div>
+    <div class="stars-badge" id="starsBadge" title="ستاره‌های جمع‌شده">⭐ ۰</div>
+  </header>
+
+  <main id="main">
+    <!-- امروز -->
+    <section class="view active" id="view-today">
+      <div class="hero" id="hero"></div>
+      <div class="notif-prompt card" id="notifPrompt" hidden>
+        <span>🔔 برای اینکه یادآوری‌ها را ببینی، اجازهٔ اعلان بده</span>
+        <button class="btn small" id="btnNotifPrompt">باشه!</button>
+      </div>
+      <h2 class="section-title">کلاس‌های امروز</h2>
+      <div class="list" id="todayList"></div>
+    </section>
+
+    <!-- هفته -->
+    <section class="view" id="view-week">
+      <div class="chips scroll-x" id="dayChips"></div>
+      <div class="list" id="weekList"></div>
+    </section>
+
+    <!-- تم‌ها -->
+    <section class="view" id="view-themes">
+      <h2 class="section-title">تم مورد علاقه‌ات را انتخاب کن 🎨</h2>
+      <div class="theme-grid" id="themeGrid"></div>
+    </section>
+
+    <!-- تنظیمات -->
+    <section class="view" id="view-settings">
+      <h2 class="section-title">تنظیمات ⚙️</h2>
+      <div class="card settings">
+        <label>اسم تو چیه؟
+          <input id="sName" placeholder="مثلاً سارا" maxlength="30">
+        </label>
+        <label>معمولاً چند دقیقه قبل از کلاس یادآوری کنم؟
+          <select id="sRemind"></select>
+        </label>
+        <label class="switch-row">
+          <span>🔊 صدای یادآوری</span>
+          <input type="checkbox" id="sSound">
+        </label>
+        <div class="row-between">
+          <span>🔔 اعلان‌ها: <b id="notifStatus">-</b></span>
+          <button class="btn small" id="btnNotif">فعال کن</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">پشتیبان‌گیری 💾</h2>
+      <div class="card settings">
+        <div class="btn-row">
+          <button class="btn ghost" id="btnExport">⬇️ ذخیرهٔ فایل پشتیبان</button>
+          <button class="btn ghost" id="btnImport">⬆️ بازگردانی از فایل</button>
+        </div>
+        <button class="btn danger ghost" id="btnClear">🗑️ پاک کردن همهٔ کلاس‌ها</button>
+      </div>
+      <p class="about">یادآور کلاس‌های من 🎒 — همهٔ اطلاعات فقط روی همین دستگاه ذخیره می‌شود.</p>
+    </section>
+  </main>
+
+  <button class="fab" id="fabAdd" aria-label="افزودن کلاس">＋</button>
+
+  <nav class="tabbar">
+    <button data-view="today" class="active"><span class="ico">🏠</span><span>امروز</span></button>
+    <button data-view="week"><span class="ico">📅</span><span>هفته</span></button>
+    <button data-view="themes"><span class="ico">🎨</span><span>تم‌ها</span></button>
+    <button data-view="settings"><span class="ico">⚙️</span><span>تنظیمات</span></button>
+  </nav>
+
+  <!-- انتخاب روش افزودن -->
+  <div class="modal" id="sheetAdd">
+    <div class="box">
+      <div class="box-head">
+        <h2>چطوری کلاس اضافه کنیم؟ 🤔</h2>
+        <button class="icon-btn" data-close aria-label="بستن">✖</button>
+      </div>
+      <div class="add-options">
+        <button class="add-opt" id="optManual"><span class="big-ico">✏️</span>دستی<small>خودت فرم را پر کن</small></button>
+        <button class="add-opt" id="optPhoto"><span class="big-ico">🖼️</span>عکس از گالری<small>عکس برنامه یا کلاس</small></button>
+        <button class="add-opt" id="optText"><span class="big-ico">📝</span>نوشتن متن<small>چند کلاس با هم</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- فرم کلاس -->
+  <div class="modal" id="modalForm">
+    <div class="box">
+      <div class="box-head">
+        <h2 id="formTitle">کلاس جدید</h2>
+        <button class="icon-btn" data-close aria-label="بستن">✖</button>
+      </div>
+      <form id="classForm" autocomplete="off">
+        <div class="photo-wrap" id="photoWrap">
+          <img id="photoPreview" alt="" hidden>
+          <div class="btn-row">
+            <button type="button" class="btn ghost" id="btnPickPhoto">🖼️ انتخاب عکس از گالری</button>
+            <button type="button" class="btn ghost danger" id="btnRemovePhoto" hidden>🗑️ حذف عکس</button>
+          </div>
+        </div>
+
+        <label>اسم کلاس
+          <input id="fName" placeholder="مثلاً نقاشی" maxlength="40" required>
+        </label>
+
+        <label>شکلک کلاس</label>
+        <div class="emoji-grid" id="emojiGrid"></div>
+        <input id="fEmojiCustom" class="emoji-custom" placeholder="یا شکلک دلخواهت را اینجا بذار 😊" maxlength="4">
+
+        <label>رنگ</label>
+        <div class="color-row" id="colorRow"></div>
+
+        <label>روز هفته</label>
+        <div class="chips" id="fDayChips"></div>
+
+        <div class="row2">
+          <label>ساعت شروع
+            <input type="time" id="fStart" required>
+          </label>
+          <label>ساعت پایان (اختیاری)
+            <input type="time" id="fEnd">
+          </label>
+        </div>
+
+        <label>کجا؟ (اختیاری)
+          <input id="fPlace" placeholder="مثلاً آموزشگاه، اتاق ۲" maxlength="40">
+        </label>
+        <label>یادداشت (اختیاری)
+          <input id="fNote" placeholder="مثلاً وسایل نقاشی یادت نره" maxlength="80">
+        </label>
+        <label>چند دقیقه قبل یادآوری کنم؟
+          <select id="fRemind"></select>
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn primary big">💾 ذخیره</button>
+          <button type="button" class="btn danger" id="btnDelete" hidden>🗑️ حذف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- افزودن با متن -->
+  <div class="modal" id="modalText">
+    <div class="box">
+      <div class="box-head">
+        <h2>📝 افزودن با متن</h2>
+        <button class="icon-btn" data-close aria-label="بستن">✖</button>
+      </div>
+      <p class="hint">هر کلاس را در یک خط بنویس: اسم کلاس، روز و ساعت. مثلاً:</p>
+      <pre class="example">نقاشی شنبه ۱۶:۳۰
+ریاضی دوشنبه ۹ تا ۱۰:۳۰
+شنا پنجشنبه ساعت ۱۸</pre>
+      <textarea id="textInput" rows="5" placeholder="اینجا بنویس..."></textarea>
+      <div id="textPreview" class="preview"></div>
+      <button class="btn primary big" id="btnTextAdd" disabled>✅ افزودن همه</button>
+    </div>
+  </div>
+
+  <!-- نمایش عکس بزرگ -->
+  <div class="modal lightbox" id="lightbox">
+    <button class="icon-btn light" data-close aria-label="بستن">✖</button>
+    <img id="lightboxImg" alt="">
+  </div>
+
+  <div class="banner" id="banner" hidden>
+    <span class="banner-emoji" id="bannerEmoji">🔔</span>
+    <div class="banner-text" id="bannerText"></div>
+    <button class="icon-btn" id="bannerClose" aria-label="بستن">✖</button>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <canvas id="confetti"></canvas>
+  <input type="file" id="fileGallery" accept="image/*" hidden>
+  <input type="file" id="fileImport" accept="application/json,.json" hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>

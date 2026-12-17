@@ -1,0 +1,17 @@
+{
+  "name": "یادآور کلاس‌های من",
+  "short_name": "کلاس‌های من",
+  "description": "یادآور شاد و رنگی کلاس‌ها برای بچه‌ها",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#8ec5fc",
+  "theme_color": "#4f8cff",
+  "dir": "rtl",
+  "lang": "fa",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
